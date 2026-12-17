@@ -166,6 +166,14 @@
     .final{padding:40px 24px}
     h1{max-width:none}
   }
+
+  .match-box{display:grid; grid-template-columns:repeat(2,1fr); gap:14px; align-items:end;
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--r); padding:22px 24px; max-width:620px}
+  .match-box label{display:block; font-size:13.5px; color:var(--dim); font-weight:600}
+  .match-box select{margin-top:6px; width:100%; padding:9px 10px; border-radius:9px;
+    background:var(--bg2); color:var(--ink); border:1px solid var(--line); font:inherit}
+  .match-num{grid-column:1 / -1; font-size:clamp(30px,4vw,46px); font-weight:800; letter-spacing:-.02em; color:var(--accent)}
+  .match-note{grid-column:1 / -1; font-size:13.5px; color:var(--dim); margin-top:-6px}
 </style>
 </head>
 <body>
@@ -271,6 +279,33 @@
   </div>
 </section>
 
+<section id="match">
+  <div class="wrap">
+    <p class="kicker">Coverage, measured</p>
+    <h2>How many companies actually match?</h2>
+    <p class="lede">Counted straight from the ACRA register — no sampling, no estimates.
+      Check what your criteria leave you with.</p>
+    <div class="match-box">
+      <label>Companies
+        <select id="m-sector">
+          <option value="software">Software &amp; IT services</option>
+          <option value="all">Any industry</option>
+        </select>
+      </label>
+      <label>Incorporated since
+        <select id="m-age">
+          <option value="any">Any time</option>
+          <option value="2015">2015</option>
+          <option value="2020">2020</option>
+          <option value="2023">2023</option>
+        </select>
+      </label>
+      <div class="match-num" id="m-num">&mdash;</div>
+      <div class="match-note" id="m-note"></div>
+    </div>
+  </div>
+</section>
+
 <section id="honest">
   <div class="wrap">
     <p class="kicker">Straight answer</p>
@@ -344,5 +379,27 @@
   </footer>
 </div>
 
+<script>
+(function(){
+  var M = {software:{any:35091,"2015":30434,"2020":24721,"2023":18170},
+           all:{any:466435,"2015":343208,"2020":259564,"2023":181342}};
+  var s=document.getElementById('m-sector'), a=document.getElementById('m-age'),
+      n=document.getElementById('m-num'), t=document.getElementById('m-note');
+  function fmt(x){ return x.toLocaleString('en-US'); }
+  function upd(){
+    var v=M[s.value][a.value];
+    n.textContent=fmt(v)+' companies';
+    var of=M.all.any;
+    var pct=(v/of*100).toFixed(1);
+    if(s.value==='software'){
+      t.textContent='out of '+fmt(of)+' live Singapore companies ('+pct+'%). '
+        +'Filtering to software & IT services removes '+(100-M.software.any/of*100).toFixed(0)+'% of the register.';
+    } else {
+      t.textContent='That is all '+fmt(of)+' live Singapore companies — no filter applied.';
+    }
+  }
+  s.addEventListener('change',upd); a.addEventListener('change',upd); upd();
+})();
+</script>
 </body>
 </html>
