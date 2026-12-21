@@ -174,6 +174,16 @@
     background:var(--bg2); color:var(--ink); border:1px solid var(--line); font:inherit}
   .match-num{grid-column:1 / -1; font-size:clamp(30px,4vw,46px); font-weight:800; letter-spacing:-.02em; color:var(--accent)}
   .match-note{grid-column:1 / -1; font-size:13.5px; color:var(--dim); margin-top:-6px}
+
+  .wl{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:640px;margin:22px 0 8px;text-align:left}
+  .wl label{display:block;font-size:13px;color:var(--dim);font-weight:600}
+  .wl input,.wl select,.wl textarea{width:100%;margin-top:6px;padding:10px 12px;border-radius:9px;
+    border:1px solid var(--line);background:var(--bg2);color:var(--ink);font:inherit}
+  .wl textarea{min-height:68px;resize:vertical}
+  .wl .full{grid-column:1 / -1}
+  .wl button{grid-column:1 / -1;cursor:pointer;font:inherit}
+  .wl-note{grid-column:1 / -1;font-size:12.5px;color:var(--dim)}
+  @media (max-width:640px){.wl{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -358,12 +368,32 @@
         We're building SalesTOOL with a small group of APAC design partners. You get early access
         and a direct say in what gets built. We ask for a real target market and honest feedback.
       </p>
-      <a class="btn btn-primary"
-         href="mailto:SalesTOOL4u@gmail.com?subject=SalesTOOL%20early%20access&body=Name%3A%0ACompany%3A%0ATeam%20size%3A%0ACountries%20you%20sell%20into%3A%0AWhat%20you%20sell%3A%0AThe%20target%20list%20you%27d%20most%20like%20built%3A">
-         Email us to join the first cohort
-      </a>
-      <p class="micro" style="margin-top:18px">
-        Or write to <a href="mailto:SalesTOOL4u@gmail.com" style="color:var(--accent)">SalesTOOL4u@gmail.com</a>
+      <form class="wl" action="https://formsubmit.co/SalesTOOL4u@gmail.com" method="POST">
+        <input type="hidden" name="_subject" value="SalesTOOL early-access request">
+        <input type="hidden" name="_captcha" value="false">
+        <input type="hidden" name="_template" value="table">
+        <input type="hidden" name="_next" value="https://krispyking.github.io/salestool/#thanks">
+
+        <label>Work email <input type="email" name="email" required placeholder="you@company.com"></label>
+        <label>Company <input type="text" name="company" required></label>
+        <label>Your role <input type="text" name="role" placeholder="Founder, Head of Sales…"></label>
+        <label>Team size
+          <select name="team_size">
+            <option value="">Select…</option>
+            <option>1–10</option>
+            <option>11–20</option>
+            <option>21–50</option>
+            <option>51–200</option>
+            <option>200+</option>
+          </select>
+        </label>
+        <label class="full">What do you sell? <textarea name="what_you_sell" placeholder="e.g. B2B SaaS for logistics teams"></textarea></label>
+        <button class="btn btn-primary" type="submit">Join the first cohort</button>
+        <span class="wl-note">We reply by email. No newsletter, no CRM, no tracking.</span>
+      </form>
+
+      <p id="thanks" class="micro" style="margin-top:18px">
+        Prefer email? Write to <a href="mailto:SalesTOOL4u@gmail.com" style="color:var(--accent)">SalesTOOL4u@gmail.com</a>
         — a person reads it.
       </p>
     </div>
