@@ -315,6 +315,7 @@
       </label>
       <div class="match-num" id="m-num">&mdash;</div>
       <div class="match-note" id="m-note"></div>
+      <div class="match-note" id="m-widen" style="display:none"></div>
     </div>
   </div>
 </section>
@@ -430,6 +431,16 @@
         +'Filtering to software & IT services removes '+(100-M.software.any/of*100).toFixed(0)+'% of the register.';
     } else {
       t.textContent='That is all '+fmt(of)+' live Singapore companies — no filter applied.';
+    }
+    // one widening suggestion when the live list is thin (under 25,000)
+    var w=document.getElementById('m-widen');
+    if(v<25000){
+      var sug = (a.value!=='any')
+        ? 'Widen it: drop the incorporation date and you get '+fmt(M[s.value].any)+' companies.'
+        : 'Widen it: switch to any industry and you get '+fmt(M.all.any)+' companies.';
+      w.textContent=sug; w.style.display='';
+    } else {
+      w.textContent=''; w.style.display='none';
     }
   }
   s.addEventListener('change',upd); a.addEventListener('change',upd); upd();
