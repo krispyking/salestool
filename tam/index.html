@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TAM Builder (beta) — SalesTOOL</title>
+<meta name="description" content="Filter the Singapore company register by industry and age; get a criteria-matched list with evidence and a CSV export.">
+<style>
+  :root{--bg:#0b1220;--bg2:#0f1a2e;--panel:#121e34;--line:#22314d;--ink:#eef3fb;--muted:#9fb0cb;--dim:#6f83a3;--accent:#37d399}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;line-height:1.6}
+  .wrap{max-width:980px;margin:0 auto;padding:40px 24px 64px}
+  a{color:var(--accent)}
+  h1{font-size:clamp(30px,4vw,46px);line-height:1.1;letter-spacing:-.02em;margin:18px 0 12px}
+  .lede{color:var(--muted);font-size:18px;max-width:70ch}
+  .beta{display:inline-block;font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);border:1px solid rgba(55,211,153,.3);background:rgba(55,211,153,.08);padding:5px 11px;border-radius:999px}
+  .notice{margin:18px 0;padding:12px 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-size:14px}
+  .controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin:24px 0 8px;align-items:end}
+  .controls label{display:block;font-size:13px;color:var(--dim);font-weight:600}
+  select,input{width:100%;margin-top:6px;padding:10px 12px;border-radius:9px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font:inherit}
+  .count{margin:18px 0 4px;font-size:clamp(28px,4vw,42px);font-weight:800;letter-spacing:-.02em;color:var(--accent)}
+  .sub{color:var(--dim);font-size:13.5px}
+  .actions{margin:14px 0 22px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  button{cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-weight:700;padding:11px 18px;border-radius:999px}
+  button:hover{border-color:var(--dim)}
+  table{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:8px}
+  th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{color:var(--dim);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+  td{color:var(--muted)}
+  td.name{color:var(--ink);max-width:420px}
+  .foot{margin-top:30px;color:var(--dim);font-size:13px;border-top:1px solid var(--line);padding-top:16px}
+  .foot p{margin:8px 0}
+  @media (max-width:640px){.controls{grid-template-columns:1fr}.hide-sm{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a href="../" style="text-decoration:none;font-size:14px">← SalesTOOL</a>
+  <div><span class="beta">Beta prototype</span></div>
+  <h1>Build your Singapore target list.</h1>
+  <p class="lede">Filter the ACRA company register by industry and age. A criteria-matched list,
+  with the evidence attached — <strong>not a ranking</strong>.</p>
+
+  <div class="notice"><strong>What this is:</strong> a beta prototype over the public register (ACRA, via
+    data.gov.sg). Every row is a live Singapore company. <strong>What is not in it:</strong> no headcount,
+    funding or hiring signal exists in the register, so no company is scored or ranked here — the list
+    is a match, with its source evidence.</div>
+
+  <div class="controls">
+    <label>Industry
+      <select id="sector" disabled>
+        <option>Software &amp; IT services (SSIC 620·631·582)</option>
+      </select>
+    </label>
+    <label>Incorporated since
+      <select id="since">
+        <option value="any">Any time</option>
+        <option value="2015">2015</option>
+        <option value="2020" selected>2020</option>
+        <option value="2023">2023</option>
+      </select>
+    </label>
+    <label>Name contains
+      <input id="q" type="search" placeholder="e.g. payment" autocomplete="off">
+    </label>
+  </div>
+
+  <div class="count" id="count">Loading…</div>
+  <div class="sub" id="sub"></div>
+
+  <div class="actions">
+    <button id="csv" type="button">Download CSV</button>
+    <span class="sub" id="shown"></span>
+  </div>
+
+  <table>
+    <thead><tr><th>#</th><th>Company</th><th>UEN</th><th class="hide-sm">SSIC</th><th>Incorporated</th><th class="hide-sm">Postal</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+
+  <div class="foot">
+    <p>Source: ACRA — <em>Entities Registered with ACRA</em> / corporate entities via data.gov.sg, Singapore Open Data Licence.
+       Snapshot observed 2026-12-13; 473,459 live Singapore companies, 35,831 in software &amp; IT.</p>
+    <p>Evidence per row: UEN, SSIC code, incorporation date and registered postal code, as filed. Where a field is
+       missing the register itself has none — we do not estimate.</p>
+    <p>Want this as a service with evidence on every match? <a href="../#access">Join the first cohort →</a></p>
+  </div>
+</div>
+
+<script>
+(function(){
+  var DATA=null, SINCE=document.getElementById('since'), Q=document.getElementById('q'),
+      CNT=document.getElementById('count'), SUB=document.getElementById('sub'),
+      TB=document.getElementById('rows'), SH=document.getElementById('shown'), CSV=document.getElementById('csv');
+
+  fetch('data.json').then(function(r){return r.json()}).then(function(d){
+    DATA=d.rows; render();
+  }).catch(function(e){ CNT.textContent='Could not load data'; });
+
+  function filtered(){
+    if(!DATA) return [];
+    var s=SINCE.value, q=Q.value.trim().toLowerCase();
+    return DATA.filter(function(r){
+      return (s==='any' || (r[3]||'') >= s) && (!q || r[0].toLowerCase().indexOf(q)>-1);
+    });
+  }
+  function render(){
+    var rows=filtered();
+    CNT.textContent=rows.length.toLocaleString('en-US')+' companies match';
+    SUB.textContent='of 35,831 software & IT companies in the Singapore register'+(SINCE.value!=='any'?' · incorporated '+SINCE.value+' or later':'');
+    var top=rows.slice(0,100); TB.innerHTML='';
+    top.forEach(function(r,i){
+      var tr=document.createElement('tr');
+      tr.innerHTML='<td>'+(i+1)+'</td><td class="name">'+esc(r[0])+'</td><td>'+esc(r[1])+'</td>'+
+        '<td class="hide-sm">'+esc(r[2])+'</td><td>'+esc(r[3])+'</td><td class="hide-sm">'+esc(r[4])+'</td>';
+      TB.appendChild(tr);
+    });
+    SH.textContent=rows.length>100?('Showing first 100 of '+rows.length.toLocaleString('en-US')+' — CSV has all'):'';
+  }
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function csvcell(s){ s=String(s).replace(/"/g,'""'); return '"'+s+'"'; }
+  CSV.addEventListener('click',function(){
+    var rows=filtered();
+    var out=['name,uen,ssic,incorporated,postal,street'];
+    rows.forEach(function(r){ out.push(r.slice(0,6).map(csvcell).join(',')); });
+    var blob=new Blob([out.join('\n')],{type:'text/csv'});
+    var a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+    a.download='salestool_sg_software_'+SINCE.value+'.csv'; document.body.appendChild(a); a.click(); a.remove();
+  });
+  SINCE.addEventListener('change',render); Q.addEventListener('input',render);
+})();
+</script>
+</body>
+</html>
