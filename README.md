@@ -6,6 +6,20 @@ Landing page for SalesTOOL — the TAM-builder and target-company tool for APAC 
 
 Single static file, no build step, no external dependencies. Served via GitHub Pages from `main`.
 
+## TAM builder (beta)
+
+**Live:** https://krispyking.github.io/salestool/tam/
+
+The beta page reads `tam/data.json` in the browser: a criteria-matched view of the
+ACRA company spine (35,831 live local software/IT companies). To rebuild the data
+from the local spine:
+
+```sh
+python3 site/tam/build_data.py \
+  --db "$HOME/Library/Application Support/SalesTool-spine/spine.db" \
+  --out site/tam/data.json
+```
+
 ## Domain
 
 **No custom domain is configured, deliberately.**
